@@ -19,8 +19,6 @@ final class HudView extends View {
     private static final int HUD_GREEN = Color.rgb(0, 255, 96);
     private static final String PREFS = "hud_calibration";
     private static final String PREF_ZERO_YAW = "zero_yaw";
-    private static final String PREF_ZERO_PITCH = "zero_pitch";
-    private static final String PREF_ZERO_ROLL = "zero_roll";
     private static final float LEVEL_TOLERANCE_DEGREES = 1f;
     private static final float PITCH_WARNING_DEGREES = 25f;
     private static final float ROLL_WARNING_DEGREES = 30f;
@@ -33,8 +31,6 @@ final class HudView extends View {
     private float rawPitch;
     private float rawRoll;
     private float zeroYaw;
-    private float zeroPitch;
-    private float zeroRoll;
     private boolean hasReading;
     private boolean sensorAvailable = true;
     private long calibratedMessageUntil;
@@ -53,8 +49,6 @@ final class HudView extends View {
 
         preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         zeroYaw = preferences.getFloat(PREF_ZERO_YAW, 0f);
-        zeroPitch = preferences.getFloat(PREF_ZERO_PITCH, 0f);
-        zeroRoll = preferences.getFloat(PREF_ZERO_ROLL, 0f);
     }
 
     void setAttitude(float yawDegrees, float pitchDegrees, float rollDegrees) {
@@ -75,12 +69,8 @@ final class HudView extends View {
             return;
         }
         zeroYaw = rawYaw;
-        zeroPitch = rawPitch;
-        zeroRoll = rawRoll;
         preferences.edit()
                 .putFloat(PREF_ZERO_YAW, zeroYaw)
-                .putFloat(PREF_ZERO_PITCH, zeroPitch)
-                .putFloat(PREF_ZERO_ROLL, zeroRoll)
                 .apply();
         calibratedMessageUntil = SystemClock.uptimeMillis() + 1800;
         performHapticFeedback(HapticFeedbackConstants.CONFIRM);
@@ -119,10 +109,11 @@ final class HudView extends View {
             return;
         }
 
-        // User-facing convention: lowering the head moves the pitch ladder downward.
+        // Pitch and roll stay referenced to gravity; only yaw uses a user-defined zero.
         float yaw = normalize(rawYaw - zeroYaw);
-        float pitch = normalize(zeroPitch - rawPitch);
-        float roll = normalize(rawRoll - zeroRoll);
+        // Preserve the user-facing convention: lowering the head moves the ladder downward.
+        float pitch = normalize(-rawPitch);
+        float roll = normalize(rawRoll);
         float pixelsPerDegree = Math.min(width, height) / 50f;
 
         drawHeader(canvas, width);
@@ -136,9 +127,9 @@ final class HudView extends View {
 
     private void drawHeader(Canvas canvas, float width) {
         configureText(dp(12), Paint.Align.LEFT);
-        canvas.drawText("LEQI  HUD LEVEL", dp(12), dp(25), paint);
+        canvas.drawText("LEQI  HUD EARTH", dp(12), dp(25), paint);
         paint.setTextAlign(Paint.Align.RIGHT);
-        canvas.drawText("轻触归零", width - dp(12), dp(25), paint);
+        canvas.drawText("轻触归零 YAW", width - dp(12), dp(25), paint);
     }
 
     private void drawYawTape(Canvas canvas, float centerX, float width, float yaw) {
@@ -282,7 +273,7 @@ final class HudView extends View {
             float roll) {
         String message = null;
         if (SystemClock.uptimeMillis() < calibratedMessageUntil) {
-            message = "姿态零点已校准";
+            message = "偏航零点已校准";
             postInvalidateOnAnimation();
         } else if (Math.abs(pitch) <= LEVEL_TOLERANCE_DEGREES
                 && Math.abs(roll) <= LEVEL_TOLERANCE_DEGREES) {
