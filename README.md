@@ -1,39 +1,46 @@
-# 乐奇 AI 眼镜开发
+# 水平仪HUD / Level HUD
 
-这是已为连接的 Rokid RG-glasses 准备好的 HUD 水平仪项目。它读取眼镜的融合姿态传感器，在镜片上显示人工地平线、俯仰梯、横滚刻度和数字角度。
+![水平仪HUD 真机画面 / Level HUD on Rokid Glasses](release-assets/leqi-hud-level-actual.png)
 
-## 当前环境
+## 中文简介
 
-- 设备：Rokid RG-glasses
-- 系统：Android 12（API 32），arm64-v8a
-- 设备最低版本：Android API 32；编译与目标版本：API 36
-- 构建使用 Build Tools 36.0.0（另已安装 32.0.0 以兼容旧项目）
-- 项目包名：`com.leqi.glasses.devcheck`
+水平仪HUD 是为 Rokid Glasses 设计的人工地平线工具。它读取眼镜的融合姿态传感器，实时显示俯仰、横滚和相对偏航，并提供 -90° 到 +90° 俯仰梯、横滚刻度、固定飞机符号、`LEVEL` 状态和姿态超限提示。
 
-## 使用方法
+由于眼镜没有可用于绝对航向的地磁仪，Yaw 只能依靠陀螺仪融合结果计算相对偏航，不是磁北航向，并且可能随时间漂移。使用者需要轻触眼镜侧面触控区、屏幕或按确认键，手动将 Yaw 重新归零。
 
-- Pitch 和 Roll 启动后自动以大地重力方向为参考，不需要手动水平归零。
-- 轻触镜腿触控区、屏幕或确认键时，只归零顶部相对 Yaw。
-- 中央飞机符号保持固定，地平线会随俯仰和横滚移动。
-- 俯仰刻度范围为 −90° 到 +90°，画面显示当前姿态附近的刻度。
-- 顶部偏航刻度带显示归零后的相对 Yaw 角度；中央指针固定，刻度随转头滑动。
-- 低头时俯仰刻度向下移动，抬头时向上移动。
-- 俯仰和横滚都在 ±1° 内时显示 `LEVEL`。
-- 俯仰达到 ±25° 或横滚达到 ±30° 时显示超限提示。
-- 当前版本测量的是眼镜和头部姿态，不是载具本身姿态。
+当前显示的是眼镜和头部姿态，不代表飞机、汽车、无人机或其他载具本体姿态。
 
-## 在 Android Studio 中打开
+## English description
 
-打开本目录即可。Android Studio 会读取 `local.properties` 中的本机 SDK 位置。
+Level HUD is an artificial-horizon display for Rokid Glasses. It reads the glasses' fused orientation sensor to show pitch, roll, and relative yaw in real time, with a -90° to +90° pitch ladder, bank scale, fixed aircraft symbol, `LEVEL` state, and attitude-limit warnings.
 
-## 命令行构建与安装
+Because the glasses do not include a magnetometer suitable for absolute heading, yaw is calculated as relative motion from the fused gyroscope signal. It is not a magnetic-north heading and may drift over time. Tap the glasses' side touch area, tap the screen, or press the confirm key to reset yaw manually.
+
+The displayed attitude represents the glasses and the wearer's head, not an aircraft, car, drone, or other vehicle.
+
+## 功能 / Features
+
+- 480x640 黑底绿色全屏 HUD / 480x640 full-screen green-on-black HUD.
+- 自动大地水平 Pitch 和 Roll / Gravity-referenced pitch and roll.
+- 动态相对 Yaw 刻度带 / Dynamic relative-yaw tape.
+- 手动 Yaw 归零并持久化 / Manual, persistent yaw reset.
+- `LEVEL` 状态和姿态超限提示 / Level state and attitude-limit warnings.
+- 不申请相机、麦克风、定位或网络权限 / No camera, microphone, location, or network permission.
+
+## 设备与构建 / Device and build
+
+- 目标设备 / Target: Rokid RG-glasses
+- 系统 / OS: Android 12 (API 32), arm64-v8a
+- 包名 / Package: `com.leqi.glasses.devcheck`
+- 版本 / Version: 1.0.0 (`versionCode 6`)
 
 ```sh
-./gradlew assembleDebug
+./gradlew clean assembleDebug lintDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.leqi.glasses.devcheck/.MainActivity
 ```
 
-如果 `adb devices` 没有显示设备，请重新连接眼镜的 USB 数据线并确认眼镜上的 USB 调试授权。
+## 许可与隐私 / License and privacy
 
-应用不请求相机、麦克风、定位或网络权限。顶部 Yaw 是基于陀螺仪融合结果的相对偏航，不是磁北航向，长时间运行可能产生缓慢漂移，重新轻触归零即可。Pitch 和 Roll 是自动大地水平，但车辆加速、急转弯或其他持续加速度可能造成短时误差。
+- [隐私政策 / Privacy policy](PRIVACY.md)
+- 本项目不收集、存储或上传个人数据 / This project does not collect, store, or upload personal data.
