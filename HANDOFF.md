@@ -1,8 +1,8 @@
-# 乐奇 HUD 水平仪交接说明
+# 水平仪HUD 交接说明
 
 ## 当前版本
 
-- 版本：0.4.0（versionCode 5）
+- 版本：1.0.0（versionCode 6）
 - 包名：`com.leqi.glasses.devcheck`
 - 目标设备：Rokid RG-glasses
 - 设备系统：Android 12 / API 32 / arm64-v8a
@@ -46,7 +46,7 @@ adb shell am start -n com.leqi.glasses.devcheck/.MainActivity
 
 ## 已知限制
 
-- Yaw 不使用磁力计，是归零后的相对偏航，长时间运行会有缓慢漂移。
+- 眼镜没有可用于绝对航向的地磁仪；Yaw 只能依靠陀螺仪融合结果显示归零后的相对偏航，长时间运行会有缓慢漂移，需要轻触侧面或按确认键手动归零。
 - Pitch 和 Roll 依赖重力融合；持续线性加速度可能造成短时水平误差。
 - 当前姿态来自眼镜本体，代表头部姿态，不代表飞机、汽车或无人机本体姿态。
 - 眼镜未佩戴时会因电源/接近策略休眠，调试时可用 `adb shell input keyevent 224` 唤醒。
