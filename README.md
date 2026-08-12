@@ -42,5 +42,7 @@ adb shell am start -n com.leqi.glasses.devcheck/.MainActivity
 
 ## 许可与隐私 / License and privacy
 
+- © 2026 [wenshuishi0528](https://github.com/Wenshuishi0528)。本项目采用 [知识共享署名 4.0 国际许可协议（CC BY 4.0）](LICENSE)。转载、修改或再发布时，须保留适当署名、附上许可证链接并注明是否作出修改；第三方依赖仍适用其各自的许可证。
+- © 2026 [wenshuishi0528](https://github.com/Wenshuishi0528). This project is licensed under the [Creative Commons Attribution 4.0 International License](LICENSE) (CC BY 4.0). Reuse must provide appropriate attribution, link to the license, and indicate whether changes were made. Third-party dependencies retain their own licenses.
 - [隐私政策 / Privacy policy](PRIVACY.md)
 - 本项目不收集、存储或上传个人数据 / This project does not collect, store, or upload personal data.
